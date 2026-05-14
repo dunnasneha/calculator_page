@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Sentinel Math - A premium, full-stack advanced scientific calculator. Perform trigonometry, logarithms, factorials, and standard arithmetic with intelligent expression evaluation." />
+  <title>Sentinel Math | Premium Scientific Calculator</title>
+  
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    :root {
+      --bg-gradient: linear-gradient(135deg, #e0e7ff 0%, #ede9fe 100%);
+      --calculator-bg: rgba(255, 255, 255, 0.85);
+      --glass-border: rgba(255, 255, 255, 0.4);
+      --text-color: #111827;
+      --button-bg: #f3f4f6;
+      --button-hover: #e5e7eb;
+      --operator-bg: #4f46e5;
+      --operator-hover: #4338ca;
+      --scientific-bg: #e0e7ff;
+      --scientific-text: #4338ca;
+      --scientific-hover: #c7d2fe;
+      --display-bg: #ffffff;
+      --shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+      --equal-glow: rgba(16, 185, 129, 0.4);
+    }
+
+    body.dark {
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      --calculator-bg: rgba(30, 41, 59, 0.85);
+      --glass-border: rgba(255, 255, 255, 0.05);
+      --text-color: #f9fafb;
+      --button-bg: #334155;
+      --button-hover: #475569;
+      --operator-bg: #6366f1;
+      --operator-hover: #4f46e5;
+      --scientific-bg: #312e81;
+      --scientific-text: #a5b4fc;
+      --scientific-hover: #3730a3;
+      --display-bg: #0f172a;
+      --shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      --equal-glow: rgba(16, 185, 129, 0.2);
+    }
+
+    body {
+      background: var(--bg-gradient);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.4s ease;
+      padding: 20px;
+    }
+
+    .calculator {
+      width: 100%;
+      max-width: 440px;
+      background: var(--calculator-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--glass-border);
+      transition: 0.4s ease;
+      animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .title {
+      color: var(--text-color);
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .toggle-btn {
+      background: var(--button-bg);
+      color: var(--text-color);
+      border: 1px solid var(--glass-border);
+      padding: 8px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+    }
+
+    .toggle-btn:hover {
+      background: var(--button-hover);
+      transform: translateY(-1px);
+    }
+
+    .display {
+      width: 100%;
+      height: 90px;
+      border: none;
+      outline: none;
+      background: var(--display-bg);
+      border-radius: 18px;
+      margin-bottom: 24px;
+      padding: 20px;
+      font-size: 2.4rem;
+      text-align: right;
+      color: var(--text-color);
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.04);
+      border: 1px solid var(--glass-border);
+      font-family: monospace;
+      letter-spacing: -1px;
+      transition: all 0.2s;
+    }
+    
+    .display:focus {
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.04), 0 0 0 2px var(--operator-bg);
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    button {
+      height: 62px;
+      border: none;
+      border-radius: 16px;
+      background: var(--button-bg);
+      color: var(--text-color);
+      font-size: 1.2rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+
+    button:hover {
+      background: var(--button-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.05);
+    }
+
+    button:active {
+      transform: translateY(1px) scale(0.96);
+    }
+
+    .operator {
+      background: var(--operator-bg);
+      color: white;
+      font-size: 1.4rem;
+    }
+
+    .operator:hover {
+      background: var(--operator-hover);
+    }
+
+    .scientific {
+      background: var(--scientific-bg);
+      color: var(--scientific-text);
+      font-size: 1.05rem;
+    }
+
+    .scientific:hover {
+      background: var(--scientific-hover);
+    }
+
+    .equal {
+      background: #10b981;
+      color: white;
+      font-size: 1.6rem;
+      animation: pulse 2.5s infinite;
+    }
+
+    .equal:hover {
+      background: #059669;
+      animation: none;
+    }
+    
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 var(--equal-glow); }
+      70% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    
+    .del-btn {
+      background: #ef4444;
+      color: white;
+    }
+    .del-btn:hover {
+      background: #dc2626;
+    }
+
+    .history {
+      margin-top: 28px;
+      background: var(--display-bg);
+      border-radius: 20px;
+      padding: 20px;
+      max-height: 200px;
+      overflow-y: auto;
+      color: var(--text-color);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.02);
+    }
+
+    .history::-webkit-scrollbar {
+      width: 6px;
+    }
+    .history::-webkit-scrollbar-thumb {
+      background-color: var(--button-hover);
+      border-radius: 10px;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .history h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-color);
+      opacity: 0.9;
+    }
+
+    .clear-btn {
+      height: auto;
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      background: #ef4444;
+      color: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(239, 68, 68, 0.3);
+    }
+
+    .history-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--glass-border);
+      font-size: 1rem;
+      font-family: monospace;
+      letter-spacing: -0.5px;
+      animation: fadeIn 0.4s ease;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateX(-10px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    
+    .history-item:last-child {
+      border-bottom: none;
+    }
+
+    @media (max-width: 480px) {
+      .calculator { padding: 20px; }
+      button { height: 56px; font-size: 1.1rem; }
+      .display { font-size: 2rem; padding: 16px; height: 80px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="calculator" id="calculator-main">
+    <header class="top-bar" id="calculator-header">
+      <h1 class="title" id="app-title">✨ Sentinel Math</h1>
+      <button class="toggle-btn" id="themeToggle" aria-label="Toggle Dark Mode">🌙 Dark Mode</button>
+    </header>
+
+    <section aria-label="Calculator Display Area">
+      <input type="text" class="display" id="display" readonly aria-label="Calculation display" />
+    </section>
+
+    <section class="buttons" id="keypad" aria-label="Calculator Keypad">
+      <!-- Row 1: Advanced Trigonometry -->
+      <button class="scientific" id="btn-sin" onclick="appendValue('sin(')">sin</button>
+      <button class="scientific" id="btn-cos" onclick="appendValue('cos(')">cos</button>
+      <button class="scientific" id="btn-tan" onclick="appendValue('tan(')">tan</button>
+      <button class="scientific" id="btn-log" onclick="appendValue('log(')">log</button>
+
+      <!-- Row 2: Advanced Math & Constants -->
+      <button class="scientific" id="btn-ln" onclick="appendValue('ln(')">ln</button>
+      <button class="scientific" id="btn-pi" onclick="appendValue('π')">π</button>
+      <button class="scientific" id="btn-e" onclick="appendValue('e')">e</button>
+      <button class="scientific" id="btn-fact" onclick="appendValue('!')">x!</button>
+
+      <!-- Row 3: Roots & Powers -->
+      <button class="scientific" id="btn-sqrt" onclick="appendValue('√(')">√</button>
+      <button class="scientific" id="btn-sq" onclick="appendValue('^2')">x²</button>
+      <button class="scientific" id="btn-pow" onclick="appendValue('^')">^</button>
+      <button class="scientific" id="btn-lparen" onclick="appendValue('(')">(</button>
+
+      <!-- Row 4: Memory & Controls -->
+      <button class="scientific" id="btn-rparen" onclick="appendValue(')')">)</button>
+      <button class="operator del-btn" id="btn-clear" onclick="clearDisplay()">C</button>
+      <button class="operator del-btn" id="btn-del" onclick="deleteLast()">DEL</button>
+      <button class="operator" id="btn-percent" onclick="appendValue('%')">%</button>
+
+      <!-- Row 5: Numbers -->
+      <button id="btn-7" onclick="appendValue('7')">7</button>
+      <button id="btn-8" onclick="appendValue('8')">8</button>
+      <button id="btn-9" onclick="appendValue('9')">9</button>
+      <button class="operator" id="btn-div" onclick="appendValue('/')">÷</button>
+
+      <!-- Row 6: Numbers -->
+      <button id="btn-4" onclick="appendValue('4')">4</button>
+      <button id="btn-5" onclick="appendValue('5')">5</button>
+      <button id="btn-6" onclick="appendValue('6')">6</button>
+      <button class="operator" id="btn-mult" onclick="appendValue('*')">×</button>
+
+      <!-- Row 7: Numbers -->
+      <button id="btn-1" onclick="appendValue('1')">1</button>
+      <button id="btn-2" onclick="appendValue('2')">2</button>
+      <button id="btn-3" onclick="appendValue('3')">3</button>
+      <button class="operator" id="btn-sub" onclick="appendValue('-')">−</button>
+
+      <!-- Row 8: Basic Math -->
+      <button id="btn-0" onclick="appendValue('0')">0</button>
+      <button id="btn-dot" onclick="appendValue('.')">.</button>
+      <button class="equal" id="btn-eq" onclick="calculateResult()">=</button>
+      <button class="operator" id="btn-add" onclick="appendValue('+')">+</button>
+    </section>
+
+    <section class="history" id="history-section" aria-label="Calculation History">
+      <header class="history-header">
+        <h3 id="history-title">Calculation History</h3>
+        <button class="clear-btn" id="btn-clear-hist" onclick="clearHistory()">Clear History</button>
+      </header>
+      <div id="historyList" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script>
+    const display = document.getElementById('display');
+    const historyList = document.getElementById('historyList');
+    const themeToggle = document.getElementById('themeToggle');
+
+    function appendValue(value) {
+      display.value += value;
+      // Scroll to end of display
+      display.scrollLeft = display.scrollWidth;
+    }
+
+    function clearDisplay() {
+      display.value = '';
+    }
+
+    function deleteLast() {
+      display.value = display.value.slice(0, -1);
+    }
+
+    async function loadHistory() {
+      try {
+        const response = await fetch('/history');
+        const data = await response.json();
+        if (data.history) {
+          renderHistory(data.history);
+        }
+      } catch (error) {
+        console.error("Failed to load history", error);
+      }
+    }
+
+    async function clearHistory() {
+      try {
+        await fetch('/history', { method: 'DELETE' });
+        renderHistory([]);
+      } catch (error) {
+        console.error("Failed to clear history", error);
+      }
+    }
+
+    async function calculateResult() {
+      if (display.value.trim() === '') {
+        return;
+      }
+
+      const expression = display.value;
+      
+      try {
+        const response = await fetch('/calculate', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ expression: expression })
+        });
+        
+        const data = await response.json();
+        
+        if (!response.ok || data.error) {
+          throw new Error(data.error || 'Invalid operation');
+        }
+        
+        display.value = data.result;
+        await loadHistory();
+      } catch (error) {
+        display.value = 'Error';
+        setTimeout(() => {
+          display.value = '';
+        }, 1200);
+      }
+    }
+
+    function renderHistory(historyArray) {
+      historyList.innerHTML = '';
+      historyArray.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'history-item';
+        div.textContent = item;
+        historyList.appendChild(div);
+      });
+      // Scroll to top to see newest items
+      historyList.scrollTop = 0;
+    }
+
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+
+      if (document.body.classList.contains('dark')) {
+        themeToggle.textContent = '☀️ Light Mode';
+      } else {
+        themeToggle.textContent = '🌙 Dark Mode';
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      // Allow letters for functions, numbers, and math symbols
+      const allowedRegex = /^[0-9a-zA-Z+\-*/.%()^!]$/;
+
+      if (allowedRegex.test(event.key)) {
+        appendValue(event.key);
+      }
+
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        calculateResult();
+      }
+
+      if (event.key === 'Backspace') {
+        deleteLast();
+      }
+
+      if (event.key === 'Escape') {
+        clearDisplay();
+      }
+    });
+
+    // Load history on startup
+    window.addEventListener('DOMContentLoaded', loadHistory);
+  </script>
+</body>
+</html>
